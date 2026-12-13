@@ -473,9 +473,12 @@ public sealed class VerbaLedger
             violations);
     }
 
-    /// <summary>A certificate only if the audit fully passes; never one for a failed audit.</summary>
+    /// <summary>A certificate only if the hash chain verifies and the audit fully passes; never one otherwise.</summary>
+    /// <remarks>Audit() alone does not check the chain: deleting or editing the entry that fails a check
+    /// would otherwise turn a refusal into a certificate.</remarks>
     public VerbaCertificate? IssueCertificate(double? maxMonitorGapSeconds = null)
     {
+        if (!VerifyIntegrity()) return null;
         var entries = Store.AllEntries().ToList();
         var report = Audit(maxMonitorGapSeconds);
         if (!report.AllPassed) return null;

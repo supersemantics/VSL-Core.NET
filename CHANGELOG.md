@@ -5,6 +5,14 @@ Tagged `vX.Y.Z` on `main` when a pull request merges.
 
 ---
 
+## 0.2.1 (unreleased): no certificate for a broken hash chain
+
+**Before:** `IssueCertificate()` ran the five audit checks but not `VerifyIntegrity()`. Deleting or editing a failing entry in the middle of a ledger broke the chain and still produced a certificate.
+
+**After:** it returns `null` when the chain does not verify. Removing entries from the end leaves a valid chain, so that still needs an external checkpoint (`CurrentCheckpoint()`).
+
+**Why:** a certificate must not cover a ledger that fails its own integrity check. Port of vsl-core's fix ([VSL-Core#14](https://github.com/supersemantics/VSL-Core/pull/14)).
+
 ## 0.2.0 (2026-11-27, tag `v0.2.0`): vsl-core 0.4.0, no F2 claims
 
 **Before:** `PreNode`, `Invariant` and `AllowedState` required an `AssuranceBasis` declaring F1/F2, and `AssuranceLevel` derived High, Medium or Low from it. Nothing checked the declaration against what the code does, so a gate could claim `F2Modification.Full` with no basis in fact.

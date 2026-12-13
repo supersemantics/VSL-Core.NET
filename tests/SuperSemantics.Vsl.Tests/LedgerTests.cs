@@ -88,6 +88,46 @@ public sealed class LedgerTests : IDisposable
     }
 
     [Fact]
+    public void No_certificate_when_an_entry_was_deleted_from_the_middle()
+    {
+        var path = NewPath();
+        var ledger = new VerbaLedger(new JsonlLedgerStore(path));
+        ledger.WriteMonitor("sys-1", driftDetected: false);
+        ledger.Write(LedgerEntryType.Terminal, "sys-1");
+        ledger.WriteMonitor("sys-1", driftDetected: false);
+
+        // Deleting the unresolved Terminal entry makes the five audit checks pass.
+        var lines = File.ReadAllLines(path).Where(l => l.Length > 0).ToArray();
+        File.WriteAllText(path, lines[0] + "\n" + lines[2] + "\n");
+
+        Assert.True(ledger.Audit().AllPassed);
+        Assert.False(ledger.VerifyIntegrity());
+        Assert.Null(ledger.IssueCertificate());
+    }
+
+    [Fact]
+    public void No_certificate_when_an_entry_was_edited_in_place()
+    {
+        var path = NewPath();
+        var ledger = new VerbaLedger(new JsonlLedgerStore(path));
+        ledger.WriteMonitor("sys-1", driftDetected: false);
+        ledger.WriteMonitor("sys-1", driftDetected: true); // no PreNode follows
+        ledger.WriteMonitor("sys-1", driftDetected: false);
+        Assert.Null(ledger.IssueCertificate());
+
+        // Rewriting the drift flag in place keeps every entry and makes the audit pass.
+        var lines = File.ReadAllLines(path).Where(l => l.Length > 0).ToArray();
+        var row = System.Text.Json.Nodes.JsonNode.Parse(lines[1])!;
+        row["payload"]!["drift_detected"] = false;
+        lines[1] = row.ToJsonString();
+        File.WriteAllText(path, string.Join("\n", lines) + "\n");
+
+        Assert.True(ledger.Audit().AllPassed);
+        Assert.False(ledger.VerifyIntegrity());
+        Assert.Null(ledger.IssueCertificate());
+    }
+
+    [Fact]
     public void Causal_links_override_the_timing_heuristic()
     {
         var ledger = new VerbaLedger();
