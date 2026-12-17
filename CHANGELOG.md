@@ -5,7 +5,7 @@ Tagged `vX.Y.Z` on `main` when a pull request merges.
 
 ---
 
-## 0.2.1 (unreleased): no certificate for a broken hash chain
+## 0.2.1 (2026-12-18, tag `v0.2.1`): no certificate for a broken hash chain
 
 **Before:** `IssueCertificate()` ran the five audit checks but not `VerifyIntegrity()`. Deleting or editing a failing entry in the middle of a ledger broke the chain and still produced a certificate.
 
