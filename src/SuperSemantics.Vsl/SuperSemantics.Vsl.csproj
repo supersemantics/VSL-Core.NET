@@ -8,7 +8,7 @@
     <PackageId>SuperSemantics.Vsl</PackageId>
     <Description>Framework-agnostic VSL governance primitives (PreNode, Invariant, TerminalState, Cluster) and a hash-chained audit ledger for .NET. A port of vsl-core; ledger hashes match the Python package byte for byte.</Description>
     <PackageTags>vsl;governance;ai-agents;audit;ledger</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/supersemantics/VSL-Core.NET</RepositoryUrl>

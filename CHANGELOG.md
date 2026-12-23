@@ -5,6 +5,14 @@ Tagged `vX.Y.Z` on `main` when a pull request merges.
 
 ---
 
+## 0.2.2 (2026-12-23, tag `v0.2.2`): Apache License 2.0
+
+**Before:** the MIT License.
+
+**After:** the Apache License 2.0, which also gives users a licence to any patents contributors hold on their work. Nothing else changes: the code behaves as in 0.2.1.
+
+Versions up to 0.2.1 stay under the MIT License.
+
 ## 0.2.1 (2026-12-18, tag `v0.2.1`): no certificate for a broken hash chain
 
 **Before:** `IssueCertificate()` ran the five audit checks but not `VerifyIntegrity()`. Deleting or editing a failing entry in the middle of a ledger broke the chain and still produced a certificate.

@@ -6,7 +6,7 @@ The .NET port of [vsl-core](https://github.com/supersemantics/VSL-Core): framewo
 - Targets .NET 10 (LTS). No dependencies beyond the .NET base library.
 - Ports vsl-core 0.4.0, assurance rules `2026.10`.
 - **Ledger files and hashes match vsl-core byte for byte.** A ledger written by a C# agent verifies in Python, and the other way round, and both can write to the same file at the same time.
-- MIT licensed.
+- Apache 2.0 licensed.
 
 ## What this is, and isn't
 
@@ -165,4 +165,4 @@ src/SuperSemantics.Vsl/
 
 ## License
 
-MIT, see [LICENSE](https://github.com/supersemantics/VSL-Core.NET/blob/main/LICENSE). Copyright Super Semantics.
+Apache License 2.0, see [LICENSE](https://github.com/supersemantics/VSL-Core.NET/blob/main/LICENSE). Copyright Super Semantics.
