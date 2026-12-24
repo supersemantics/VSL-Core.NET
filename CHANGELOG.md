@@ -5,7 +5,7 @@ Tagged `vX.Y.Z` on `main` when a pull request merges.
 
 ---
 
-## 0.3.0 (not yet released): agrees with vsl-core 0.6
+## 0.3.0 (2026-12-24, tag `v0.3.0`): agrees with vsl-core 0.6
 
 Records, Cluster keys and `Enforcement()` verdicts match the Python package again, checked against its own output.
 
