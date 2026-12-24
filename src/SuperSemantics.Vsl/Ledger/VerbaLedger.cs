@@ -250,9 +250,9 @@ public sealed class VerbaLedger
                     nameof(allowed));
             }
 
-            payload["gamma_hat"] = estimate.GammaHat;
+            payload["gamma_hat"] = JsonNumber(estimate.GammaHat);
             payload["delta_estimation_error"] = estimate.DeltaEstimationError;
-            payload["robust_gamma"] = estimate.RobustGamma();
+            payload["robust_gamma"] = JsonNumber(estimate.RobustGamma());
             payload["gamma_threshold"] = threshold;
             payload["required_gamma_hat"] = estimate.RequiredGammaHat(threshold);
         }
@@ -347,13 +347,18 @@ public sealed class VerbaLedger
         return Write(LedgerEntryType.Monitor, identityKey, clusterKey, instanceId, decisionId, causedBy, payload);
     }
 
+    // JSON has no infinity: unbounded headroom is recorded as the text "Infinity" (schema 1.1).
+    private static object JsonNumber(double value) => double.IsPositiveInfinity(value) ? "Infinity" : value;
+
     /// <summary>
     /// Whether this decision's gates held before its action, judged only from the order of its
     /// records. Gate records are <see cref="WriteGateDecision"/> entries and action records are
     /// <see cref="WriteAction"/> entries, both under <paramref name="decisionId"/>. Pass
     /// <paramref name="primitiveName"/> to judge one gate only. For each action record: every gate
-    /// with a record before it must have allowed in its most recent record, and at least one gate
-    /// record must come first.
+    /// the same identity recorded before it must have allowed in its most recent record, and at least
+    /// one such record must come first. Another agent's gates never count. A gate the acting instance
+    /// recorded itself is judged by that record; otherwise an earlier instance's record counts, because
+    /// an agent that restarts keeps its identity.
     /// </summary>
     public Enforcement Enforcement(string decisionId, string? primitiveName = null) =>
         EnforcementJudge.Judge(Store.AllEntries().Where(e => e.DecisionId == decisionId).ToList(), primitiveName);
@@ -558,14 +563,26 @@ internal static class EnforcementJudge
         {
             // A deny with no action after it held. An allow with no action record can't be judged:
             // the action may have run unrecorded.
-            return LatestBefore(gates, int.MaxValue).Values.All(allowed => allowed)
+            var last = new Dictionary<(string, string?, string), bool>();
+            foreach (var g in gates) last[(g.IdentityKey, g.InstanceId, Name(g))] = Allowed(g);
+            return last.Values.All(allowed => allowed)
                 ? Enforcement.NotObserved
                 : Enforcement.BeforeAction;
         }
 
         foreach (var action in actions)
         {
-            var latest = LatestBefore(gates, action.Sequence);
+            // The same agent's earlier instances count, so a restart between the check and the action is
+            // not mistaken for a missing check. The acting instance's own record of a gate comes last,
+            // so it always wins (OrderBy keeps the order of equals).
+            var latest = new Dictionary<string, bool>(StringComparer.Ordinal);
+            foreach (var g in gates
+                .Where(g => g.Sequence < action.Sequence && g.IdentityKey == action.IdentityKey)
+                .OrderBy(g => g.InstanceId == action.InstanceId))
+            {
+                latest[Name(g)] = Allowed(g);
+            }
+
             if (latest.Count == 0 || !latest.Values.All(allowed => allowed))
             {
                 return Enforcement.AfterAction;
@@ -575,18 +592,8 @@ internal static class EnforcementJudge
         return Enforcement.BeforeAction;
     }
 
-    private static Dictionary<string, bool> LatestBefore(List<LedgerEntry> gates, int sequence)
-    {
-        var latest = new Dictionary<string, bool>(StringComparer.Ordinal);
-        foreach (var gate in gates)
-        {
-            if (gate.Sequence < sequence)
-            {
-                latest[Convert.ToString(gate.Payload[LedgerWire.PrimitiveNameKey], System.Globalization.CultureInfo.InvariantCulture) ?? ""] =
-                    (bool)gate.Payload[LedgerWire.GateAllowedKey]!;
-            }
-        }
+    private static string Name(LedgerEntry gate) =>
+        Convert.ToString(gate.Payload[LedgerWire.PrimitiveNameKey], System.Globalization.CultureInfo.InvariantCulture) ?? "";
 
-        return latest;
-    }
+    private static bool Allowed(LedgerEntry gate) => (bool)gate.Payload[LedgerWire.GateAllowedKey]!;
 }

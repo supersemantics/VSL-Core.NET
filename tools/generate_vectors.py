@@ -224,12 +224,51 @@ def misc() -> dict:
     }
 
 
+def cluster_cases() -> list:
+    cases = [["a", "b"], ["a|b", "c"], ["a", "b|c"], ["ag\u00ebnt|\u00e7", "\U0001f916", "\uffee"], ["\U0001f916", "\uffee"]]
+    return [{"constituents": c, "value": ClusterKey.from_constituents(tuple(IdentityKey(v) for v in c)).value} for c in cases]
+
+
+def enforcement_cases() -> list:
+    """One decision seen by a restarted agent, or by two agents. allowed None is the action."""
+    cases = [
+        [("a", "1", True), ("a", "1", None)],
+        [("a", "1", True), ("a", "2", None)],
+        [("a", "1", False), ("a", "2", None)],
+        [("a", "1", True), ("a", "2", False), ("a", "1", True), ("a", "2", None)],
+        [("a", "1", True), ("b", "1", None)],
+        [("a", "1", True), ("b", "1", True), ("b", "1", None)],
+        [("a", "1", False), ("b", "1", True)],
+    ]
+    out = []
+    for steps in cases:
+        ledger = VerbaLedger()
+        for who, instance, allowed in steps:
+            if allowed is None:
+                ledger.write_action(identity_key=who, instance_id=instance, action_name="refund", decision_id="d")
+            else:
+                ledger.write_gate_decision(
+                    identity_key=who, instance_id=instance, primitive_name="cap", allowed=allowed, decision_id="d")
+        out.append({"steps": [{"identity": w, "instance": i, "allowed": a} for w, i, a in steps],
+                    "value": ledger.enforcement("d").value})
+    return out
+
+
+def unbounded_gate_payload() -> dict:
+    estimate = GammaEstimate(gamma_hat=float("inf"), measured_at=0.0)
+    return VerbaLedger().write_gate_decision(
+        identity_key="a", primitive_name="speed", estimate=estimate, gamma_threshold=1.1).payload
+
+
 def main() -> None:
     vectors = {
         "generated_from": f"vsl-core {vsl_core.__version__}, rules {vsl_core.ASSURANCE_RULES_VERSION}, Python {sys.version.split()[0]}",
         "floats": float_cases(),
         "json": json_cases(),
         "ledger": ledger_chain(),
+        "clusters": cluster_cases(),
+        "enforcement_cases": enforcement_cases(),
+        "unbounded_gate_payload": unbounded_gate_payload(),
         **misc(),
     }
     OUT.write_text(json.dumps(vectors, indent=1, ensure_ascii=True) + "\n", encoding="utf-8")

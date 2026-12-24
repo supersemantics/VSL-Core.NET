@@ -41,7 +41,7 @@ public static class LedgerWire
     public const string GenesisHash = "0000000000000000000000000000000000000000000000000000000000000000";
 
     /// <summary>The shape version stamped on every entry <see cref="VerbaLedger.Write"/> creates.</summary>
-    public const string SchemaVersion = "1.0";
+    public const string SchemaVersion = "1.1";
 
     /// <summary>A MONITOR payload's drift flag.</summary>
     public const string DriftDetectedKey = "drift_detected";

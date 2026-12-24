@@ -139,6 +139,45 @@ public class PythonVectorTests
     }
 
     [Fact]
+    public void Cluster_keys_with_separators_and_wide_characters_match()
+    {
+        foreach (var c in ((List<object?>)Vectors["clusters"]!).Select(Obj))
+        {
+            var keys = ((List<object?>)c["constituents"]!).Select(v => new IdentityKey((string)v!));
+            Assert.Equal((string)c["value"]!, ClusterKey.FromConstituents(keys).Value);
+        }
+    }
+
+    [Fact]
+    public void Enforcement_across_restarts_and_handovers_matches()
+    {
+        foreach (var c in ((List<object?>)Vectors["enforcement_cases"]!).Select(Obj))
+        {
+            var ledger = new VerbaLedger();
+            foreach (var step in ((List<object?>)c["steps"]!).Select(Obj))
+            {
+                var (who, instance) = ((string)step["identity"]!, (string)step["instance"]!);
+                if (step["allowed"] is bool allowed)
+                    ledger.WriteGateDecision(who, "cap", allowed: allowed, decisionId: "d", instanceId: instance);
+                else
+                    ledger.WriteAction(who, "refund", "d", instanceId: instance);
+            }
+
+            Assert.Equal((string)c["value"]!, ledger.Enforcement("d").ToWire());
+        }
+    }
+
+    [Fact]
+    public void Unbounded_headroom_is_recorded_as_python_records_it()
+    {
+        var entry = new VerbaLedger().WriteGateDecision(
+            "a", "speed", estimate: new GammaEstimate(double.PositiveInfinity), gammaThreshold: 1.1);
+        var expected = Obj(Vectors["unbounded_gate_payload"]);
+        Assert.Equal(expected["gamma_hat"], entry.Payload["gamma_hat"]);
+        Assert.Equal(expected["robust_gamma"], entry.Payload["robust_gamma"]);
+    }
+
+    [Fact]
     public void Transition_evidence_hash_matches()
     {
         var t = Obj(Vectors["transition"]);

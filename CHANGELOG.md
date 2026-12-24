@@ -5,6 +5,16 @@ Tagged `vX.Y.Z` on `main` when a pull request merges.
 
 ---
 
+## 0.3.0 (not yet released): agrees with vsl-core 0.6
+
+Records, Cluster keys and `Enforcement()` verdicts match the Python package again, checked against its own output.
+
+- **Fixed:** `Enforcement()` let one agent's gate cover another agent's action after a handover. It now matches by identity. An agent that restarts between the check and the action keeps its check.
+- **Fixed:** Clusters of `a|b` and `c`, and of `a` and `b|c`, had the same key. A Cluster with an identity that contains `|` now gets a key starting `cluster-v2-`. Every other key is unchanged.
+- **Fixed:** an infinite Gamma score was written as a bare `Infinity`, which is not valid JSON. It is now recorded as the text `"Infinity"`, under ledger schema `1.1`. Older entries still verify.
+
+Not in this package: vsl-core 0.6's Cluster evaluation and reservations, and its checks on Gamma values and Cluster members.
+
 ## 0.2.2 (2026-12-23, tag `v0.2.2`): Apache License 2.0
 
 **Before:** the MIT License.

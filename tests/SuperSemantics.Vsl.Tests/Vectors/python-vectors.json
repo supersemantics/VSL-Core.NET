@@ -1,5 +1,5 @@
 {
- "generated_from": "vsl-core 0.4.0, rules 2026.10, Python 3.12.10",
+ "generated_from": "vsl-core 0.6.0, rules 2026.10, Python 3.12.10",
  "floats": [
   {
    "bits": "0000000000000000",
@@ -10413,6 +10413,177 @@
    "d-1": "BEFORE_ACTION",
    "d-5": "AFTER_ACTION"
   }
+ },
+ "clusters": [
+  {
+   "constituents": [
+    "a",
+    "b"
+   ],
+   "value": "cluster-0eab8a0a3380abf4"
+  },
+  {
+   "constituents": [
+    "a|b",
+    "c"
+   ],
+   "value": "cluster-v2-fa3a2ec64a83eb36"
+  },
+  {
+   "constituents": [
+    "a",
+    "b|c"
+   ],
+   "value": "cluster-v2-82030371f00b7bed"
+  },
+  {
+   "constituents": [
+    "ag\u00ebnt|\u00e7",
+    "\ud83e\udd16",
+    "\uffee"
+   ],
+   "value": "cluster-v2-958005ccf1da3517"
+  },
+  {
+   "constituents": [
+    "\ud83e\udd16",
+    "\uffee"
+   ],
+   "value": "cluster-76f53a65de959893"
+  }
+ ],
+ "enforcement_cases": [
+  {
+   "steps": [
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": true
+    },
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": null
+    }
+   ],
+   "value": "BEFORE_ACTION"
+  },
+  {
+   "steps": [
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": true
+    },
+    {
+     "identity": "a",
+     "instance": "2",
+     "allowed": null
+    }
+   ],
+   "value": "BEFORE_ACTION"
+  },
+  {
+   "steps": [
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": false
+    },
+    {
+     "identity": "a",
+     "instance": "2",
+     "allowed": null
+    }
+   ],
+   "value": "AFTER_ACTION"
+  },
+  {
+   "steps": [
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": true
+    },
+    {
+     "identity": "a",
+     "instance": "2",
+     "allowed": false
+    },
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": true
+    },
+    {
+     "identity": "a",
+     "instance": "2",
+     "allowed": null
+    }
+   ],
+   "value": "AFTER_ACTION"
+  },
+  {
+   "steps": [
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": true
+    },
+    {
+     "identity": "b",
+     "instance": "1",
+     "allowed": null
+    }
+   ],
+   "value": "AFTER_ACTION"
+  },
+  {
+   "steps": [
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": true
+    },
+    {
+     "identity": "b",
+     "instance": "1",
+     "allowed": true
+    },
+    {
+     "identity": "b",
+     "instance": "1",
+     "allowed": null
+    }
+   ],
+   "value": "BEFORE_ACTION"
+  },
+  {
+   "steps": [
+    {
+     "identity": "a",
+     "instance": "1",
+     "allowed": false
+    },
+    {
+     "identity": "b",
+     "instance": "1",
+     "allowed": true
+    }
+   ],
+   "value": "BEFORE_ACTION"
+  }
+ ],
+ "unbounded_gate_payload": {
+  "gamma_hat": "Infinity",
+  "delta_estimation_error": 0.0,
+  "robust_gamma": "Infinity",
+  "gamma_threshold": 1.1,
+  "required_gamma_hat": 1.1,
+  "primitive_name": "speed",
+  "allowed": true,
+  "rules_version": "2026.10",
+  "drift_detected": false
  },
  "cluster": {
   "constituents": [

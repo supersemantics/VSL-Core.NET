@@ -44,7 +44,7 @@ public sealed class LedgerTests : IDisposable
         Assert.Equal("2026.10", entry.Payload["rules_version"]);
         Assert.Equal(1.1, entry.Payload["required_gamma_hat"]);
         Assert.Equal("refund-within-policy", entry.Payload["primitive_name"]);
-        Assert.Equal("1.0", entry.SchemaVersion);
+        Assert.Equal("1.1", entry.SchemaVersion);
     }
 
     [Fact]

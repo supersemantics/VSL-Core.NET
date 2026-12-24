@@ -44,9 +44,18 @@ public sealed class ClusterKey : IEquatable<ClusterKey>
     {
         ArgumentNullException.ThrowIfNull(constituentKeys);
         var keys = constituentKeys.ToArray();
-        var sorted = keys.Select(k => k.Value).OrderBy(v => v, CodePointComparer.Instance);
-        var digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("|", sorted))));
-        return new ClusterKey($"cluster-{digest[..16]}", keys);
+        var parts = keys.Select(k => k.Value).OrderBy(v => v, CodePointComparer.Instance).ToArray();
+        var prefix = "cluster";
+        if (parts.Any(v => v.Contains('|')))
+        {
+            // Joined with "|", "a|b" + "c" would read the same as "a" + "b|c". Give each part its
+            // length, and the key its own prefix.
+            prefix = "cluster-v2";
+            parts = parts.Select(v => FormattableString.Invariant($"{Encoding.UTF8.GetByteCount(v)}:{v}")).ToArray();
+        }
+
+        var digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("|", parts))));
+        return new ClusterKey($"{prefix}-{digest[..16]}", keys);
     }
 
     /// <inheritdoc />
